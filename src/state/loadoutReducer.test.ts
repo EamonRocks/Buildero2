@@ -31,4 +31,28 @@ describe('loadoutReducer', () => {
     expect(state.runes.enhancement[2].item).toEqual(rune);
     expect(state.runes.enhancement[0].item).toBeUndefined();
   });
+
+  it('should cycle godforge level from 0 through 10 and wrap back to 0', () => {
+    const gear: GearItem = { id: 'dragoon_weapon', sid: '0c', name: 'Dragoon Crossbow', type: 'weapon', set: 'dragoon', rarity: 'chaotic', isSTier: true, godforgeLevel: 0 };
+    let state = loadoutReducer(initialState, { type: 'SET_GEAR', payload: { slot: 'weapon', item: gear } });
+
+    for (let expected = 1; expected <= 10; expected++) {
+      state = loadoutReducer(state, { type: 'TOGGLE_GODFORGE', payload: { slot: 'weapon' } });
+      expect(state.gear.weapon?.godforgeLevel).toBe(expected);
+    }
+
+    state = loadoutReducer(state, { type: 'TOGGLE_GODFORGE', payload: { slot: 'weapon' } });
+    expect(state.gear.weapon?.godforgeLevel).toBe(0);
+  });
+
+  it('should set, clamp, and clear active mystling', () => {
+    let state = loadoutReducer(initialState, { type: 'SET_MYSTLING', payload: { id: 'carrot_bandit', stars: 4 } });
+    expect(state.mystling).toEqual({ id: 'carrot_bandit', stars: 4 });
+
+    state = loadoutReducer(state, { type: 'SET_MYSTLING', payload: { id: 'snow_owl', stars: 99 } });
+    expect(state.mystling).toEqual({ id: 'snow_owl', stars: 25 });
+
+    state = loadoutReducer(state, { type: 'SET_MYSTLING', payload: undefined });
+    expect(state.mystling).toBeUndefined();
+  });
 });

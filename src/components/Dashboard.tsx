@@ -3,11 +3,12 @@ import { useLoadout } from '../state/LoadoutContext';
 import { CharacterItem } from './CharacterItem';
 import { GearItem } from './GearItem';
 import { RuneItem } from './RuneItem';
+import { MystlingItem } from './MystlingItem';
 import { SelectionModal } from './SelectionModal';
 import { NineSliceButton } from './NineSliceButton';
-import { COMMON_ENCHANTS, CATEGORY_ENCHANTS } from '../data/database';
+import { COMMON_ENCHANTS, CATEGORY_ENCHANTS, RUNE_DATABASE } from '../data/database';
 import { RUNE_RARITY_ORDER, MIN_ENCHANT_RARITY } from '../types';
-import type { GearType, RuneCategory, GearItem as GearItemType, RuneItem as RuneItemType, Character, Loadout, CharacterState, Enchantment, EnchantRarity, Skin, SkinState, GearRarity, RuneRarity, WeaponSkin } from '../types';
+import type { GearType, RuneCategory, GearItem as GearItemType, RuneItem as RuneItemType, Character, Loadout, CharacterState, Enchantment, EnchantRarity, Skin, SkinState, GearRarity, RuneRarity, WeaponSkin, Mystling } from '../types';
 
 const PlusIcon: React.FC<{ className?: string }> = ({ className }) => (
   <svg
@@ -29,7 +30,7 @@ export const Dashboard: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'gear' | 'runes'>('gear');
   const [modalConfig, setModalConfig] = useState<{
     isOpen: boolean;
-    type: 'character' | 'gear' | 'rune' | 'resonance' | 'enchant' | 'skin';
+    type: 'character' | 'gear' | 'rune' | 'resonance' | 'enchant' | 'skin' | 'mystling';
     targetId: string;
     gearType?: GearType;
     runeCategory?: RuneCategory;
@@ -71,7 +72,18 @@ export const Dashboard: React.FC = () => {
     const common = COMMON_ENCHANTS[category] || [];
     const categorySpecific = rune.gameplayCategory ? (CATEGORY_ENCHANTS[rune.gameplayCategory]?.[category as 'enhancement' | 'ability'] || []) : [];
     const unique = rune.uniqueEnchant ? [rune.uniqueEnchant] : [];
-    const twinUniques = rune.uniqueEnchants || [];
+    let twinUniques: Enchantment[] = [];
+    if (rune.isTwin && rune.uniqueEnchants?.length) {
+      const targetUnique = rune.uniqueEnchants[slotIndex] ?? rune.uniqueEnchants[0];
+      const sourceId = slotIndex === 1 ? rune.twinSource2 : rune.twinSource1;
+      const sourceName = sourceId ? RUNE_DATABASE[sourceId]?.name : undefined;
+      if (targetUnique) {
+        twinUniques = [{
+          ...targetUnique,
+          name: sourceName ? `Unique (${sourceName})` : targetUnique.name,
+        }];
+      }
+    }
     const pool = [...common, ...categorySpecific, ...unique, ...twinUniques];
 
     setModalConfig({
@@ -103,7 +115,11 @@ export const Dashboard: React.FC = () => {
     setModalConfig({ isOpen: true, type: 'resonance', targetId: `resonance-${index}`, resonanceIndex: index });
   };
 
-  const handleSelect = (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | null, rarity?: GearRarity | RuneRarity | EnchantRarity | null, stars?: number) => {
+  const openMystlingModal = () => {
+    setModalConfig({ isOpen: true, type: 'mystling', targetId: 'mystling' });
+  };
+
+  const handleSelect = (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | Mystling | null, rarity?: GearRarity | RuneRarity | EnchantRarity | null, stars?: number) => {
     if (modalConfig.type === 'character') {
       if (item) {
         dispatch({ type: 'SET_CHARACTER', payload: (item as Character).id });
@@ -158,6 +174,11 @@ export const Dashboard: React.FC = () => {
       dispatch({
         type: 'SET_RUNE',
         payload: { category: modalConfig.runeCategory!, index: modalConfig.runeIndex!, item: runeItem }
+      });
+    } else if (modalConfig.type === 'mystling') {
+      dispatch({
+        type: 'SET_MYSTLING',
+        payload: item ? { id: (item as Mystling).id, stars: stars || 0 } : undefined,
       });
     } else if (modalConfig.type === 'enchant') {
       dispatch({
@@ -347,6 +368,13 @@ export const Dashboard: React.FC = () => {
               <div className="flex flex-col gap-1 w-full items-center">
                 {renderResonance(0)}
                 {renderResonance(1)}
+                <button
+                  onClick={openMystlingModal}
+                  className="mt-0.5 active:scale-90 transition-transform"
+                  aria-label="Select Mystling"
+                >
+                  <MystlingItem mystling={state.mystling} size="small" />
+                </button>
               </div>
             </div>
             <div className="flex-[0_0_28%] flex flex-col items-center justify-around gap-1 p-1 z-10">

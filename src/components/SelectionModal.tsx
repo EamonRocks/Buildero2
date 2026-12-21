@@ -1,8 +1,8 @@
 import React, { useState, useEffect } from 'react';
-import { GEAR_DATABASE, RUNE_DATABASE, CHARACTER_DATABASE, SKIN_DATABASE, WEAPON_SKIN_DATABASE } from '../data/database';
+import { GEAR_DATABASE, RUNE_DATABASE, CHARACTER_DATABASE, SKIN_DATABASE, WEAPON_SKIN_DATABASE, MYSTLING_DATABASE } from '../data/database';
 import { useLoadout } from '../state/LoadoutContext';
-import { GEAR_META_RARITIES, RUNE_META_RARITIES, RUNE_RARITY_ORDER, GEAR_RARITY_ORDER } from '../types';
-import type { GearRarity, RuneRarity, GearType, RuneCategory, Loadout, Enchantment, EnchantRarity, WeaponSkin, Character, GearItem as GearItemType, RuneItem as RuneItemType, Skin } from '../types';
+import { GEAR_META_RARITIES, RUNE_META_RARITIES, RUNE_RARITY_ORDER, GEAR_RARITY_ORDER, getMystlingSkillTier } from '../types';
+import type { GearRarity, RuneRarity, GearType, RuneCategory, Loadout, Enchantment, EnchantRarity, WeaponSkin, Character, GearItem as GearItemType, RuneItem as RuneItemType, Skin, Mystling, MystlingRarity } from '../types';
 import { GearItem as GearItemComponent } from './GearItem';
 import { RuneItem as RuneItemComponent } from './RuneItem';
 import ModalPopup from './ModalPopup';
@@ -12,7 +12,7 @@ import { NineSliceButton } from './NineSliceButton';
 interface SelectionModalProps {
   isOpen: boolean;
   onClose: () => void;
-  type: 'character' | 'gear' | 'rune' | 'resonance' | 'enchant' | 'skin';
+  type: 'character' | 'gear' | 'rune' | 'resonance' | 'enchant' | 'skin' | 'mystling';
   targetId: string;
   gearType?: GearType;
   runeCategory?: RuneCategory;
@@ -21,7 +21,7 @@ interface SelectionModalProps {
   enchantPool?: Enchantment[];
   skinIndex?: number;
   enchantSlotIndex?: number;
-  onSelect: (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | null, rarity?: GearRarity | RuneRarity | EnchantRarity | null, stars?: number) => void;
+  onSelect: (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | Mystling | null, rarity?: GearRarity | RuneRarity | EnchantRarity | null, stars?: number) => void;
 }
 
 const GEAR_RARITIES: GearRarity[] = [
@@ -71,9 +71,11 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
 }) => {
   const { state, lastGearRarity, lastRuneRarity } = useLoadout();
   const [selectedRarity, setSelectedRarity] = useState<GearRarity | RuneRarity | EnchantRarity | null>(null);
-  const [selectedItem, setSelectedItem] = useState<Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | null>(null);
+  const [selectedItem, setSelectedItem] = useState<Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | Mystling | null>(null);
   const [selectedStars, setSelectedStars] = useState<number>(0);
   const [hoveredStar, setHoveredStars] = useState<number | null>(null);
+  const [mystlingFilter, setMystlingFilter] = useState<'all' | MystlingRarity>('all');
+  const [mystlingSearch, setMystlingSearch] = useState<string>('');
 
   useEffect(() => {
     if (isOpen) {
@@ -115,6 +117,13 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
         } else {
           setSelectedRarity(null);
         }
+      } else if (type === 'mystling') {
+        const currentMystling = state.mystling;
+        setSelectedItem(currentMystling ? MYSTLING_DATABASE[currentMystling.id] : null);
+        setSelectedStars(currentMystling?.stars || 0);
+        setSelectedRarity(null);
+        setMystlingFilter('all');
+        setMystlingSearch('');
       } else if (type === 'enchant') {
         const currentRune = state.runes[runeCategory!][runeIndex!];
         const targetEnchantId = enchantSlotIndex === 1 ? currentRune.enchantId2 : currentRune.enchantId;
@@ -143,7 +152,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
   };
 
   const handleConfirm = () => {
-    if (type === 'character' || type === 'resonance' || type === 'skin') {
+    if (type === 'character' || type === 'resonance' || type === 'skin' || type === 'mystling') {
       onSelect(selectedItem, null, selectedStars);
     } else {
       onSelect(selectedItem, selectedRarity);
@@ -154,7 +163,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
     onSelect(null, null, 0);
   };
 
-  const isItemDisabled = (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin) => {
+  const isItemDisabled = (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | Mystling) => {
     if (type === 'rune' && runeCategory) {
       if (item.id.startsWith('any_')) return false; // ANY runes can be duplicates
       const categoryRunes = state.runes[runeCategory];
@@ -200,7 +209,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
     return false;
   };
 
-  const isRarityValid = (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | null, rarity: string) => {
+  const isRarityValid = (item: Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | Mystling | null, rarity: string) => {
     if (!item || !rarity) return true;
 
     if (type === 'gear') {
@@ -234,6 +243,57 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
 
   const renderStarSelector = () => {
     if (type === 'skin') return null; // No stars for skins
+
+    if (type === 'mystling') {
+      const maxStars = (selectedItem as Mystling | null)?.maxStars ?? 25;
+      const clamped = Math.max(0, Math.min(maxStars, selectedStars));
+      const skillTier = getMystlingSkillTier(clamped);
+      return (
+        <ModalSubsection title="Progression" className="p-1">
+          <div className="flex items-center justify-center gap-2 px-1">
+            <button
+              onClick={() => setSelectedStars(0)}
+              className="w-6 h-6 flex items-center justify-center active:scale-90 transition-transform"
+              title="Reset stars to 0"
+            >
+              <img
+                src={`${import.meta.env.BASE_URL}assets/ui/btn_close_dark.png`}
+                alt="Clear"
+                className="w-full h-full object-contain"
+              />
+            </button>
+            <button
+              onClick={() => setSelectedStars(Math.max(0, clamped - 1))}
+              className="w-6 h-6 rounded bg-[#4a3424]/15 text-[#4a3424] font-black text-sm leading-none hover:bg-[#4a3424]/25 active:scale-90"
+              aria-label="Decrease stars"
+            >
+              −
+            </button>
+            <input
+              type="range"
+              min={0}
+              max={maxStars}
+              value={clamped}
+              onChange={(e) => setSelectedStars(Number(e.target.value))}
+              aria-label="Mystling stars"
+              className="flex-1 accent-amber-500 h-2 cursor-pointer"
+            />
+            <button
+              onClick={() => setSelectedStars(Math.min(maxStars, clamped + 1))}
+              className="w-6 h-6 rounded bg-[#4a3424]/15 text-[#4a3424] font-black text-sm leading-none hover:bg-[#4a3424]/25 active:scale-90"
+              aria-label="Increase stars"
+            >
+              +
+            </button>
+            <div className="min-w-[74px] flex items-center justify-end gap-1">
+              <img src={`${import.meta.env.BASE_URL}assets/ui/Star_Full.png`} alt="" className="w-4 h-4 object-contain" />
+              <span className="text-base font-black italic text-[#4a3424] leading-none">{clamped}</span>
+              <span className="text-[9px] font-black uppercase text-[#4a3424]/70">Lv.{skillTier}</span>
+            </div>
+          </div>
+        </ModalSubsection>
+      );
+    }
 
     const maxStars = 8;
     return (
@@ -350,7 +410,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
   };
 
   const renderItemSelector = () => {
-    let items: (Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin)[] = [];
+    let items: (Character | GearItemType | RuneItemType | Enchantment | Skin | WeaponSkin | Mystling)[] = [];
     if (type === 'character' || type === 'resonance' || type === 'skin') {
       if (type === 'skin') {
         if (targetId === 'weapon') {
@@ -364,6 +424,14 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
         items = Object.values(CHARACTER_DATABASE);
       }
     }
+    if (type === 'mystling') {
+      const q = mystlingSearch.trim().toLowerCase();
+      items = Object.values(MYSTLING_DATABASE).filter(m => {
+        if (mystlingFilter !== 'all' && m.rarity !== mystlingFilter) return false;
+        if (q && !m.name.toLowerCase().includes(q)) return false;
+        return true;
+      });
+    }
     if (type === 'gear') items = Object.values(GEAR_DATABASE).filter(i => i.type === gearType) as GearItemType[];
     if (type === 'rune') items = Object.values(RUNE_DATABASE).filter(i => i.category === runeCategory) as RuneItemType[];
     if (type === 'enchant') items = enchantPool || [];
@@ -372,6 +440,34 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
 
     return (
       <ModalSubsection title="Inventory" className="p-1">
+        {type === 'mystling' && (
+          <div className="flex flex-col gap-1.5 mb-2">
+            <input
+              type="text"
+              value={mystlingSearch}
+              onChange={(e) => setMystlingSearch(e.target.value)}
+              placeholder="Search Mystlings..."
+              className="w-full bg-white/60 border border-[#4a3424]/25 rounded-md px-2 py-1 text-xs font-bold text-[#4a3424] placeholder-[#4a3424]/40 outline-none focus:border-[#4a3424]/60"
+            />
+            <div className="flex flex-wrap gap-1 justify-center">
+              {(['all', 'legendary', 'epic', 'rare', 'fine'] as const).map((r) => (
+                <button
+                  key={r}
+                  onClick={() => setMystlingFilter(r)}
+                  style={{
+                    backgroundImage: r === 'all' ? 'linear-gradient(135deg, #52525b 0%, #27272a 100%)' : RARITY_GRADIENTS[r],
+                    opacity: mystlingFilter === r ? 1 : 0.55,
+                  }}
+                  className={`px-2 py-0.5 rounded border-2 text-[8px] font-black uppercase transition-all ${
+                    mystlingFilter === r ? 'border-[#4a3424] scale-105' : 'border-transparent'
+                  }`}
+                >
+                  <span className="text-white drop-shadow-[0_1px_1px_rgba(0,0,0,0.8)]">{r}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
         <div className={type === 'enchant' ? "flex flex-col gap-0.5" : `grid ${isGearType ? 'grid-cols-3' : 'grid-cols-4'} gap-1`}>
           {items.map((item) => {
             const isDisabled = isItemDisabled(item);
@@ -402,12 +498,17 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
                   <>
                     {type === 'character' || type === 'resonance' ? (
                       <img src={`${import.meta.env.BASE_URL}assets/characters/character_${item.id}.png`} className="w-full h-full object-cover rounded-lg" />
+                    ) : type === 'mystling' ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden rounded-md" title={item.name}>
+                        <img src={`${import.meta.env.BASE_URL}assets/frames/gear/frame_${(item as Mystling).rarity}.png`} className="absolute inset-0 w-full h-full object-contain" />
+                        <img src={`${import.meta.env.BASE_URL}assets/mystlings/mystling_${item.id}.png`} alt={item.name} className="relative z-10 w-3/4 h-3/4 object-contain" />
+                      </div>
                     ) : type === 'skin' ? (
                       <div className="w-full h-full flex flex-col items-center justify-center relative overflow-hidden rounded-md">
                         {targetId === 'weapon' ? (
                           <>
                             <img src={`${import.meta.env.BASE_URL}assets/frames/gear/frame_${(item as WeaponSkin).rarity}.png`} className="absolute inset-0 w-full h-full object-cover" />
-                            <img src={`${import.meta.env.BASE_URL}assets/gear/skin_${state.gear.weapon?.set}_${item.id}.png`} className="relative z-10 w-full h-full object-cover" />
+                            <img src={`${import.meta.env.BASE_URL}assets/gear/skin_${state.gear.weapon?.set}_${item.id}.png`} className="relative z-10 w-[80%] h-[80%] object-contain" />
                           </>
                         ) : (
                           <img src={`${import.meta.env.BASE_URL}assets/characters/skin_${(item as Skin).characterId}_${item.id}.png`} className="relative z-10 w-full h-full object-cover" />
@@ -452,7 +553,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
 
   const actions = (
     <>
-      {(type === 'gear' || type === 'rune' || type === 'enchant' || resonanceIndex !== undefined || skinIndex !== undefined) && (
+      {(type === 'gear' || type === 'rune' || type === 'enchant' || type === 'mystling' || resonanceIndex !== undefined || skinIndex !== undefined) && (
         <NineSliceButton
           imageSrc={`${import.meta.env.BASE_URL}assets/ui/Btn_Red_S.png`}
           onClick={handleClear}
@@ -462,9 +563,9 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
         </NineSliceButton>
       )}
       <NineSliceButton
-        imageSrc={(!selectedItem || (type !== 'character' && resonanceIndex === undefined && skinIndex === undefined && !selectedRarity)) ? `${import.meta.env.BASE_URL}assets/ui/Btn_Gray_S.png` : `${import.meta.env.BASE_URL}assets/ui/Btn_Yellow_S.png`}
+        imageSrc={(!selectedItem || (type !== 'character' && type !== 'mystling' && resonanceIndex === undefined && skinIndex === undefined && !selectedRarity)) ? `${import.meta.env.BASE_URL}assets/ui/Btn_Gray_S.png` : `${import.meta.env.BASE_URL}assets/ui/Btn_Yellow_S.png`}
         onClick={handleConfirm}
-        disabled={!selectedItem || (type !== 'character' && resonanceIndex === undefined && skinIndex === undefined && !selectedRarity)}
+        disabled={!selectedItem || (type !== 'character' && type !== 'mystling' && resonanceIndex === undefined && skinIndex === undefined && !selectedRarity)}
         className="flex-1 h-11 text-xs"
       >
         Confirm
@@ -480,7 +581,7 @@ export const SelectionModal: React.FC<SelectionModalProps> = ({
       actions={actions}
     >
       <div className="flex flex-col gap-0.5 p-0">
-        {(type === 'character' || resonanceIndex !== undefined || skinIndex !== undefined) && renderStarSelector()}
+        {(type === 'character' || type === 'mystling' || resonanceIndex !== undefined || skinIndex !== undefined) && renderStarSelector()}
         {renderRaritySelector()}
         {renderItemSelector()}
       </div>

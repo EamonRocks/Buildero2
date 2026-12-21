@@ -3,6 +3,7 @@ import { useLoadout } from '../state/LoadoutContext';
 import { GearItem } from './GearItem';
 import { RuneItem } from './RuneItem';
 import { CharacterItem } from './CharacterItem';
+import { MystlingItem } from './MystlingItem';
 import { VERSION } from '../types';
 import type { GearType, RuneCategory } from '../types';
 
@@ -97,6 +98,9 @@ export const RenderModeView: React.FC = () => {
                 <CharacterItem key={i} character={r} size="small" hideEmptySkins={true} />
               ))}
             </div>
+            {state.mystling && (
+              <MystlingItem mystling={state.mystling} size="small" />
+            )}
         </div>
         <div className="flex-[0_0_28%] flex flex-col items-center justify-around h-full z-10 py-2">
             {rightGear.map(slot => (

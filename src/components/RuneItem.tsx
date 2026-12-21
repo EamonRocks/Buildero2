@@ -1,5 +1,5 @@
 import React from 'react';
-import { COMMON_ENCHANTS, CATEGORY_ENCHANTS } from '../data/database';
+import { COMMON_ENCHANTS, CATEGORY_ENCHANTS, RUNE_DATABASE } from '../data/database';
 import type { RuneItem as RuneItemType, EnchantRarity } from '../types';
 
 interface RuneItemProps {
@@ -118,14 +118,31 @@ export const RuneItem: React.FC<RuneItemProps> = ({
     if (!hasEnchant && !onEnchantClick) return null;
     if (!canEnchant && !hasEnchant) return null;
 
+    const getEnchantTitle = (eid: string | undefined, fallbackName: string) => {
+      if (!eid) return item.isTwin
+        ? `Enchant (${(slotIdx === 1 ? item.twinSource2 : item.twinSource1) ? RUNE_DATABASE[(slotIdx === 1 ? item.twinSource2 : item.twinSource1)!]?.name : `Slot ${slotIdx + 1}`})`
+        : 'Add Enchant';
+      if (item.isTwin && item.uniqueEnchants) {
+        const uIdx = item.uniqueEnchants.findIndex(e => e.id === eid);
+        if (uIdx !== -1) {
+          const srcId = uIdx === 1 ? item.twinSource2 : item.twinSource1;
+          const srcName = srcId ? RUNE_DATABASE[srcId]?.name : undefined;
+          if (srcName) return `Unique (${srcName})`;
+        }
+      }
+      return fallbackName;
+    };
+
+    const enchantTitle = getEnchantTitle(eid, name);
+
     const content = hasEnchant ? (
-      <div className={`px-1 py-[0.5px] rounded-full border border-[#0a0a0c] shadow-md ${RARITY_COLORS[rarity!] || 'bg-zinc-500'} whitespace-nowrap flex items-center justify-center`}>
+      <div title={enchantTitle} className={`px-1 py-[0.5px] rounded-full border border-[#0a0a0c] shadow-md ${RARITY_COLORS[rarity!] || 'bg-zinc-500'} whitespace-nowrap flex items-center justify-center`}>
         <span className="text-[6.5px] font-extrabold text-white uppercase tracking-tighter leading-none">
           {name || '...'}
         </span>
       </div>
     ) : (
-      <div className="w-4 h-4 bg-black/60 backdrop-blur-md rounded-full border border-white/20 flex items-center justify-center hover:bg-accent/40 transition-colors shadow-md">
+      <div title={enchantTitle} className="w-4 h-4 bg-black/60 backdrop-blur-md rounded-full border border-white/20 flex items-center justify-center hover:bg-accent/40 transition-colors shadow-md">
         <PlusIcon className="w-2.5 h-2.5 text-white" />
       </div>
     );

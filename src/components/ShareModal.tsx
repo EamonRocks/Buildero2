@@ -8,6 +8,7 @@ import * as htmlToImage from 'html-to-image';
 import { GearItem } from './GearItem';
 import { RuneItem } from './RuneItem';
 import { CharacterItem } from './CharacterItem';
+import { MystlingItem } from './MystlingItem';
 import { initialState } from '../state/loadoutReducer';
 import type { GearType, RuneCategory, Loadout } from '../types';
 import { VERSION } from '../types';
@@ -301,6 +302,9 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
                       <CharacterItem key={i} character={r} size="small" hideEmptySkins={true} />
                     ))}
                   </div>
+                  {state.mystling && (
+                    <MystlingItem mystling={state.mystling} size="small" />
+                  )}
               </div>
               <div className="flex-[0_0_28%] flex flex-col items-center justify-around h-full z-10 py-2">
                   {rightGear.map(slot => (
@@ -337,10 +341,13 @@ export const ShareModal: React.FC<ShareModalProps> = ({ isOpen, onClose }) => {
           {!shareGear && !shareRunes && (
             <div className="w-full flex flex-col items-center p-8 bg-black/20 rounded-2xl border border-white/10 shadow-2xl">
                <CharacterItem character={state.character} hideEmptySkins={true} className="w-[140px]" />
-               <div className="flex gap-2 mt-4">
+               <div className="flex gap-2 mt-4 items-center">
                   {state.resonances.map((r, i) => r && (
                     <CharacterItem key={i} character={r} size="small" hideEmptySkins={true} />
                   ))}
+                  {state.mystling && (
+                    <MystlingItem mystling={state.mystling} size="small" />
+                  )}
                 </div>
             </div>
           )}

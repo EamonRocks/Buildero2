@@ -10,6 +10,13 @@ Buildero 2 is a specialized web application designed for **Archero 2** players t
 
 ## 📜 Changelog
 
+### [V1.2.0] - 2026-12-21
+- **Active Mystling Support:** Added all 112 Mystlings with 0–25★ progression, rarity filters and search.
+- **Godforge Levels 6–10:** Expanded gear Godforge progression from 0–5 to 0–10.
+- **Twin Etched Runes:** Enabled all 7 same-category Twin Etched Runes (Main Weapon, Circles, Elemental, Sprites, Sword Strikes, Meteors, and Plants).
+- **New Characters, Hero Skins & Weapon Skins:** Added Gilgamesh and Enkidu, 7 new hero skins, updated Rick & Morty skin names, and added 6 new S-tier weapon skins.
+- **V4 Build Codes (B4):** Upgraded build code serialization to `B4` to encode Active Mystlings and Godforge levels 6–10 while maintaining full backwards compatibility with `B1`, `B2`, and `B3` codes.
+
 ### [V1.1.5] - 2026-08-14
 - **New Characters & Skins:** Added Morty and Rick characters along with their 2 skins each to the database.
 

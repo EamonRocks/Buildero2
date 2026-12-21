@@ -1,4 +1,5 @@
-export const VERSION = '1.1.5';
+export const VERSION = '1.2.0';
+export const MAX_GODFORGE_LEVEL = 10;
 
 export type GearRarity = 
   | 'common' | 'fine' | 'rare' | 'epic' | 'epic_1' | 'epic_2' 
@@ -126,11 +127,38 @@ export interface Character {
   skins: string[]; // List of Skin IDs
 }
 
+export type MystlingRarity = 'fine' | 'rare' | 'epic' | 'legendary';
+export type MystlingClass = 'undead' | 'monster' | 'nature' | 'demon';
+
+export interface Mystling {
+  id: string;
+  sid: string;
+  gameId: number;
+  name: string;
+  rarity: MystlingRarity;
+  petClass: MystlingClass;
+  maxStars: number; // 0-25
+}
+
+export interface MystlingState {
+  id: string;
+  stars: number; // 0-25
+}
+
+export const getMystlingSkillTier = (stars: number): number => {
+  const clamped = Math.max(0, Math.min(25, Math.floor(stars)));
+  return clamped < 4 ? 1 : Math.min(6, Math.floor((clamped - 4) / 5) + 2);
+};
+
+export const getMystlingSkillId = (gameId: number, stars: number): number =>
+  gameId * 10 + getMystlingSkillTier(stars);
+
 export interface Loadout {
   name: string;
   author?: string;
   character: CharacterState;
   resonances: (CharacterState | undefined)[]; // Max 2 slots
+  mystling?: MystlingState;
   gear: {
     weapon?: GearItem;
     amulet?: GearItem;

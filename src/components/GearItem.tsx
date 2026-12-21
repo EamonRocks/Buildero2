@@ -39,7 +39,7 @@ export const GearItem: React.FC<GearItemProps> = ({
       <img 
         src={iconSrc} 
         alt={item.name} 
-        className="relative z-10 w-3/4 h-3/4 object-contain"
+        className="relative z-10 w-3/4 h-3/4 object-contain -translate-y-[10%]"
       />
 
       {/* S-Tier Overlay - Bottom Left */}
@@ -58,11 +58,12 @@ export const GearItem: React.FC<GearItemProps> = ({
             e.stopPropagation();
             onGodforgeToggle?.();
           }}
+          title={`Godforge Lv.${item.godforgeLevel || 0}`}
           className="absolute -top-2 left-1/2 -translate-x-1/2 z-40 w-8 h-8 transition-transform active:scale-90"
         >
           <img 
             src={`${import.meta.env.BASE_URL}assets/gear/godforge_${item.godforgeLevel || 0}.png`} 
-            alt="Godforge" 
+            alt={`Godforge ${item.godforgeLevel || 0}`}
             className="w-full h-full object-contain"
           />
         </button>
@@ -90,7 +91,7 @@ export const GearItem: React.FC<GearItemProps> = ({
                   e.stopPropagation();
                   onSkinClick?.(idx);
                 }}
-                className={`w-6 h-6 border border-white/30 rounded bg-gray-900/80 overflow-hidden relative transition-all active:scale-95 ${!skin ? 'opacity-20 hover:opacity-40' : 'hover:border-white/60'}`}
+                className={`w-6 h-6 border border-white/30 rounded bg-gray-900/80 overflow-hidden relative flex items-center justify-center transition-all active:scale-95 ${!skin ? 'opacity-20 hover:opacity-40' : 'hover:border-white/60'}`}
               >
                 {skinData && (
                   <>
@@ -101,7 +102,7 @@ export const GearItem: React.FC<GearItemProps> = ({
                     <img 
                       src={`${import.meta.env.BASE_URL}assets/gear/skin_${item.set}_${skinData.id}.png`} 
                       alt={skinData.id} 
-                      className="relative z-10 w-full h-full object-cover"
+                      className="relative z-10 w-[80%] h-[80%] object-contain"
                     />
                   </>
                 )}

@@ -2,21 +2,21 @@ import type { GearItem, RuneItem, Character, RuneCategory, Enchantment, Gameplay
 
 export const GEAR_DATABASE: Record<string, Omit<GearItem, 'rarity'>> = {
   // S-Tier Sets (Oracle, Griffin, Dragoon)
-  'oracle_weapon': { id: 'oracle_weapon', sid: '00', name: 'Oracle Spear', type: 'weapon', set: 'oracle', isSTier: true, skins: ['eldritch_tower', 'goldwish_cudgel', 'shackling_sunlance', 'star_of_christmas'] },
+  'oracle_weapon': { id: 'oracle_weapon', sid: '00', name: 'Oracle Spear', type: 'weapon', set: 'oracle', isSTier: true, skins: ['eldritch_tower', 'goldwish_cudgel', 'shackling_sunlance', 'star_of_christmas', 'space_snake', 'sharp_eye_quick_hand'] },
   'oracle_amulet': { id: 'oracle_amulet', sid: '01', name: 'Oracle Amulet', type: 'amulet', set: 'oracle', isSTier: true },
   'oracle_ring': { id: 'oracle_ring', sid: '02', name: 'Oracle Ring', type: 'ring', set: 'oracle', isSTier: true },
   'oracle_helmet': { id: 'oracle_helmet', sid: '03', name: 'Oracle Helmet', type: 'helmet', set: 'oracle', isSTier: true },
   'oracle_armor': { id: 'oracle_armor', sid: '04', name: 'Oracle Armor', type: 'armor', set: 'oracle', isSTier: true },
   'oracle_boots': { id: 'oracle_boots', sid: '05', name: 'Oracle Boots', type: 'boots', set: 'oracle', isSTier: true },
 
-  'griffin_weapon': { id: 'griffin_weapon', sid: '06', name: 'Griffin Claw', type: 'weapon', set: 'griffin', isSTier: true, skins: ['cosmic_hoop', 'holly_blitz', 'monarchs_fang', 'shadesteal_claw'] },
+  'griffin_weapon': { id: 'griffin_weapon', sid: '06', name: 'Griffin Claw', type: 'weapon', set: 'griffin', isSTier: true, skins: ['cosmic_hoop', 'holly_blitz', 'monarchs_fang', 'shadesteal_claw', 'dual_laser_pistols', 'hungry_candy_dragon'] },
   'griffin_amulet': { id: 'griffin_amulet', sid: '07', name: 'Griffin Amulet', type: 'amulet', set: 'griffin', isSTier: true },
   'griffin_ring': { id: 'griffin_ring', sid: '08', name: 'Griffin Ring', type: 'ring', set: 'griffin', isSTier: true },
   'griffin_helmet': { id: 'griffin_helmet', sid: '09', name: 'Griffin Helmet', type: 'helmet', set: 'griffin', isSTier: true },
   'griffin_armor': { id: 'griffin_armor', sid: '0a', name: 'Griffin Armor', type: 'armor', set: 'griffin', isSTier: true },
   'griffin_boots': { id: 'griffin_boots', sid: '0b', name: 'Griffin Boots', type: 'boots', set: 'griffin', isSTier: true },
 
-  'dragoon_weapon': { id: 'dragoon_weapon', sid: '0c', name: 'Dragoon Crossbow', type: 'weapon', set: 'dragoon', isSTier: true, skins: ['gigawyrms_roar', 'quetzal_whisper', 'sleighbound_voyage', 'sunpiercer_bow'] },
+  'dragoon_weapon': { id: 'dragoon_weapon', sid: '0c', name: 'Dragoon Crossbow', type: 'weapon', set: 'dragoon', isSTier: true, skins: ['gigawyrms_roar', 'quetzal_whisper', 'sleighbound_voyage', 'sunpiercer_bow', 'portal_gun', 'pumpkin_bolt'] },
   'dragoon_amulet': { id: 'dragoon_amulet', sid: '0d', name: 'Dragoon Amulet', type: 'amulet', set: 'dragoon', isSTier: true },
   'dragoon_ring': { id: 'dragoon_ring', sid: '0e', name: 'Dragoon Ring', type: 'ring', set: 'dragoon', isSTier: true },
   'dragoon_helmet': { id: 'dragoon_helmet', sid: '0f', name: 'Dragoon Helmet', type: 'helmet', set: 'dragoon', isSTier: true },
@@ -380,17 +380,31 @@ export const RUNE_DATABASE: Record<string, Omit<RuneItem, 'rarity'>> = {
   'twin_blessing_fortune_shade': { 
     id: 'twin_blessing_fortune_shade', sid: '4k', name: 'Twinborn - Fortune Shade', category: 'blessing', isTwin: true, twinSource1: 'blessing_lucky_shadow', twinSource2: 'blessing_intelligence',
     uniqueEnchants: [createUnique('lucky_unique', '2x'), createUnique('intel_unique', '31')]
+  },
+
+  // Twin Etched Runes
+  'twin_etched_arrow_echo': {
+    id: 'twin_etched_arrow_echo', sid: '4c', name: 'Arrow of Echoes & Echo Scythe', category: 'etched', gameplayCategory: 'Main Weapon', isTwin: true, twinSource1: 'etched_arrow_of_echoes', twinSource2: 'etched_echo_scythe'
+  },
+  'twin_etched_orb': {
+    id: 'twin_etched_orb', sid: '4d', name: 'Pulsing Orb & Orbital Orb', category: 'etched', gameplayCategory: 'Circles', isTwin: true, twinSource1: 'etched_pulsing_orb', twinSource2: 'etched_orbital_orb'
+  },
+  'twin_etched_elemental': {
+    id: 'twin_etched_elemental', sid: '4e', name: 'Elemental Domain & Elemental Crit', category: 'etched', gameplayCategory: 'Elemental', isTwin: true, twinSource1: 'etched_elemental_domain', twinSource2: 'etched_elemental_crit'
+  },
+  'twin_etched_sprite': {
+    id: 'twin_etched_sprite', sid: '4f', name: 'Sprites Awe & Sprite Assist', category: 'etched', gameplayCategory: 'Sprites', isTwin: true, twinSource1: 'etched_sprite_awe', twinSource2: 'etched_sprite_assist'
+  },
+  'twin_etched_sword': {
+    id: 'twin_etched_sword', sid: '4g', name: 'Sword Strike Split & Swordstrike Aerie', category: 'etched', gameplayCategory: 'Sword Strikes', isTwin: true, twinSource1: 'etched_sword_strike_split', twinSource2: 'etched_swordstrike_aerie'
+  },
+  'twin_etched_meteor': {
+    id: 'twin_etched_meteor', sid: '4h', name: 'Meteor Split & Potion Spring', category: 'etched', gameplayCategory: 'Meteors', isTwin: true, twinSource1: 'etched_meteor_split', twinSource2: 'etched_potion_spring'
+  },
+  'twin_etched_plants': {
+    id: 'twin_etched_plants', sid: '4l', name: 'Life Surge & Plant Crit', category: 'etched', gameplayCategory: 'Plants', isTwin: true, twinSource1: 'etched_life_surge', twinSource2: 'etched_plant_crit'
   }
 };
-
-  /* Twin Etched Runes (Disabled)
-  RUNE_DATABASE['twin_etched_arrow_echo'] = { id: 'twin_etched_arrow_echo', sid: '4c', name: 'Arrow of Echoes & Echo Scythe', category: 'etched', gameplayCategory: 'Main Weapon', isTwin: true, twinSource1: 'etched_arrow_of_echoes', twinSource2: 'etched_echo_scythe' };
-  RUNE_DATABASE['twin_etched_orb'] = { id: 'twin_etched_orb', sid: '4d', name: 'Pulsing Orb & Orbital Orb', category: 'etched', gameplayCategory: 'Circles', isTwin: true, twinSource1: 'etched_pulsing_orb', twinSource2: 'etched_orbital_orb' };
-  RUNE_DATABASE['twin_etched_elemental'] = { id: 'twin_etched_elemental', sid: '4e', name: 'Elemental Domain & Elemental Crit', category: 'etched', gameplayCategory: 'Elemental', isTwin: true, twinSource1: 'etched_elemental_domain', twinSource2: 'etched_elemental_crit' };
-  RUNE_DATABASE['twin_etched_sprite'] = { id: 'twin_etched_sprite', sid: '4f', name: 'Sprites Awe & Sprite Assist', category: 'etched', gameplayCategory: 'Sprites', isTwin: true, twinSource1: 'etched_sprite_awe', twinSource2: 'etched_sprite_assist' };
-  RUNE_DATABASE['twin_etched_sword'] = { id: 'twin_etched_sword', sid: '4g', name: 'Sword Strike Split & Swordstrike Aerie', category: 'etched', gameplayCategory: 'Sword Strikes', isTwin: true, twinSource1: 'etched_sword_strike_split', twinSource2: 'etched_swordstrike_aerie' };
-  RUNE_DATABASE['twin_etched_meteor'] = { id: 'twin_etched_meteor', sid: '4h', name: 'Meteor Split & Potion Spring', category: 'etched', gameplayCategory: 'Meteors', isTwin: true, twinSource1: 'etched_meteor_split', twinSource2: 'etched_potion_spring' };
-  */
 
 
 export const WEAPON_SKIN_DATABASE: Record<string, WeaponSkin> = {
@@ -409,6 +423,12 @@ export const WEAPON_SKIN_DATABASE: Record<string, WeaponSkin> = {
   'bean_staff': { id: 'bean_staff', sid: '3r', name: 'Bean Staff', weaponId: 'echo_weapon', rarity: 'rare' },
   'agile_knuckles_rozen': { id: 'agile_knuckles_rozen', sid: '3s', name: 'Agile Knuckles - Rozen', weaponId: 'decisiveness_weapon', rarity: 'rare' },
   'heroic_longbow_twilight': { id: 'heroic_longbow_twilight', sid: '3t', name: 'Heroic Longbow - Twilight', weaponId: 'destruction_weapon', rarity: 'rare' },
+  'portal_gun': { id: 'portal_gun', sid: '3u', name: 'Portal Gun', weaponId: 'dragoon_weapon', rarity: 'legendary' },
+  'pumpkin_bolt': { id: 'pumpkin_bolt', sid: '3v', name: 'Pumpkin Bolt', weaponId: 'dragoon_weapon', rarity: 'legendary' },
+  'space_snake': { id: 'space_snake', sid: '3w', name: 'Space Snake', weaponId: 'oracle_weapon', rarity: 'legendary' },
+  'sharp_eye_quick_hand': { id: 'sharp_eye_quick_hand', sid: '3x', name: 'Sharp Eye, Quick Hand', weaponId: 'oracle_weapon', rarity: 'legendary' },
+  'dual_laser_pistols': { id: 'dual_laser_pistols', sid: '3y', name: 'Dual Laser Pistols', weaponId: 'griffin_weapon', rarity: 'legendary' },
+  'hungry_candy_dragon': { id: 'hungry_candy_dragon', sid: '3z', name: 'Hungry Candy Dragon', weaponId: 'griffin_weapon', rarity: 'legendary' },
 };
 
 export const SKIN_DATABASE: Record<string, Skin> = {
@@ -447,35 +467,46 @@ export const SKIN_DATABASE: Record<string, Skin> = {
   'awakened_stone_monkey': { id: 'awakened_stone_monkey', sid: '1x', name: 'Awakened Stone Monkey', characterId: 'wukong' },
   'wrath_of_the_earth': { id: 'wrath_of_the_earth', sid: '1y', name: 'Wrath of the Earth', characterId: 'demeter' },
   'eclipse_hunt_order': { id: 'eclipse_hunt_order', sid: '1z', name: 'Eclipse Hunt Order', characterId: 'artemis' },
-  'morty_skin1': { id: 'morty_skin1', sid: '20', name: 'Morty Skin 1', characterId: 'morty' },
-  'morty_skin2': { id: 'morty_skin2', sid: '21', name: 'Morty Skin 2', characterId: 'morty' },
-  'rick_skin1': { id: 'rick_skin1', sid: '22', name: 'Rick Skin 1', characterId: 'rick' },
-  'rick_skin2': { id: 'rick_skin2', sid: '23', name: 'Rick Skin 2', characterId: 'rick' },
+  'morty_skin1': { id: 'morty_skin1', sid: '20', name: 'Evil Morty', characterId: 'morty' },
+  'morty_skin2': { id: 'morty_skin2', sid: '21', name: 'Archero Morty', characterId: 'morty' },
+  'rick_skin1': { id: 'rick_skin1', sid: '22', name: 'Rick Prime', characterId: 'rick' },
+  'rick_skin2': { id: 'rick_skin2', sid: '23', name: 'Archero Rick', characterId: 'rick' },
+  'galepaw_wanderer': { id: 'galepaw_wanderer', sid: '24', name: 'Galepaw Wanderer', characterId: 'nyanja' },
+  'sugarspell': { id: 'sugarspell', sid: '25', name: 'Sugarspell', characterId: 'rolla' },
+  'modern_godfather': { id: 'modern_godfather', sid: '26', name: 'Modern Godfather', characterId: 'phynx' },
+  'silkveil_harvest': { id: 'silkveil_harvest', sid: '27', name: 'Silkveil Harvest', characterId: 'demeter' },
+  'moonwake_shimmer': { id: 'moonwake_shimmer', sid: '28', name: 'Moonwake Shimmer', characterId: 'artemis' },
+  'royal_soiree': { id: 'royal_soiree', sid: '29', name: 'Royal Soiree', characterId: 'gilgamesh' },
+  'emerald_socialite': { id: 'emerald_socialite', sid: '2a', name: 'Emerald Socialite', characterId: 'enkidu' },
 };
 
 export const CHARACTER_DATABASE: Record<string, Character> = {
   'alex': { id: 'alex', sid: '00', name: 'Alex', skins: ['base', 'mallex', 'nian_slayer_bliss'] },
-  'nyanja': { id: 'nyanja', sid: '01', name: 'Nyanja', skins: ['base', 'nian_slayer_luck', 'shinobill'] },
+  'nyanja': { id: 'nyanja', sid: '01', name: 'Nyanja', skins: ['base', 'nian_slayer_luck', 'shinobill', 'galepaw_wanderer'] },
   'helix': { id: 'helix', sid: '02', name: 'Helix', skins: ['base', 'harelix', 'nian_slayer_joy', 'ducklix'] },
   'hela': { id: 'hela', sid: '03', name: 'Hela', skins: ['base', 'reindeer_plush', 'life_essence'] },
   'mymu': { id: 'mymu', sid: '04', name: 'Mymu', skins: ['base', 'empowered_curse'] },
   'houyi': { id: 'houyi', sid: '05', name: 'Hou Yi', skins: ['base', 'verdant_gold_archer'] },
   'seraph': { id: 'seraph', sid: '06', name: 'Seraph', skins: ['base', 'seraduckus', 'golden_velvet_carol', 'nian_slayer_prosperity'] },
   'dracoola': { id: 'dracoola', sid: '07', name: 'Dracoola', skins: ['base', 'nian_slayer_longevity', 'duckoola'] },
-  'rolla': { id: 'rolla', sid: '08', name: 'Rolla', skins: ['base', 'waddla', 'gingerbread_tale', 'ice_diva'] },
+  'rolla': { id: 'rolla', sid: '08', name: 'Rolla', skins: ['base', 'waddla', 'gingerbread_tale', 'ice_diva', 'sugarspell'] },
   'loki': { id: 'loki', sid: '09', name: 'Loki', skins: ['base', 'illusion_essence'] },
-  'phynx': { id: 'phynx', sid: '0a', name: 'Phynx', skins: ['base', 'scarlet_sandstorm'] },
+  'phynx': { id: 'phynx', sid: '0a', name: 'Phynx', skins: ['base', 'scarlet_sandstorm', 'modern_godfather'] },
   'nezha': { id: 'nezha', sid: '0b', name: 'Nezha', skins: ['base', 'urban_edge', 'violet_lotus_pulse'] },
+  'enkidu': { id: 'enkidu', sid: '16', name: 'Enkidu', skins: ['base', 'emerald_socialite'] },
   'otta': { id: 'otta', sid: '0c', name: 'Otta', skins: ['base', 'nian_slayer_fortune', 'quackka'] },
   'atreus': { id: 'atreus', sid: '0d', name: 'Demon King Atreus', skins: ['base', 'abyssal_guide', 'demon_ducklord'] },
   'thor': { id: 'thor', sid: '0e', name: 'Thor', skins: ['base', 'lightning_essence', 'waxwane_judgement'] },
   'cleo': { id: 'cleo', sid: '0f', name: 'Cleo', skins: ['base', 'fiery_reckoning', 'eternal_nightglow'] },
   'wukong': { id: 'wukong', sid: '10', name: 'Wukong', skins: ['base', 'conqueror_of_battles', 'awakened_stone_monkey'] },
-  'demeter': { id: 'demeter', sid: '11', name: 'Demeter', skins: ['base', 'wrath_of_the_earth'] },
-  'artemis': { id: 'artemis', sid: '12', name: 'Artemis', skins: ['base', 'eclipse_hunt_order'] },
-  'morty': { id: 'morty', sid: '13', name: 'Morty', skins: ['base', 'morty_skin1', 'morty_skin2'] },
+  'demeter': { id: 'demeter', sid: '11', name: 'Demeter', skins: ['base', 'wrath_of_the_earth', 'silkveil_harvest'] },
+  'artemis': { id: 'artemis', sid: '12', name: 'Artemis', skins: ['base', 'eclipse_hunt_order', 'moonwake_shimmer'] },
   'rick': { id: 'rick', sid: '14', name: 'Rick', skins: ['base', 'rick_skin1', 'rick_skin2'] },
+  'morty': { id: 'morty', sid: '13', name: 'Morty', skins: ['base', 'morty_skin1', 'morty_skin2'] },
+  'gilgamesh': { id: 'gilgamesh', sid: '15', name: 'Gilgamesh', skins: ['base', 'royal_soiree'] },
 };
+
+export { MYSTLING_DATABASE } from './mystlings';
 
 export interface FeaturedBuild {
   name: string;

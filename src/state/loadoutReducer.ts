@@ -1,6 +1,6 @@
-import type { Loadout, GearItem, RuneItem, RuneCategory, CharacterState, SkinState, EnchantRarity } from '../types';
-import { RUNE_RARITY_ORDER, MIN_ENCHANT_RARITY } from '../types';
-import { COMMON_ENCHANTS, CATEGORY_ENCHANTS } from '../data/database';
+import type { Loadout, GearItem, RuneItem, RuneCategory, CharacterState, SkinState, EnchantRarity, MystlingState } from '../types';
+import { RUNE_RARITY_ORDER, MIN_ENCHANT_RARITY, MAX_GODFORGE_LEVEL } from '../types';
+import { COMMON_ENCHANTS, CATEGORY_ENCHANTS, MYSTLING_DATABASE } from '../data/database';
 
 export type LoadoutAction =
   | { type: 'SET_CHARACTER'; payload: string }
@@ -8,6 +8,7 @@ export type LoadoutAction =
   | { type: 'SET_SKIN'; payload: { index: number; skin: SkinState | undefined } }
   | { type: 'SET_RESONANCE'; payload: { index: number; character: CharacterState | undefined } }
   | { type: 'SET_RESONANCE_SKIN'; payload: { resonanceIndex: number; skinIndex: number; skin: SkinState | undefined } }
+  | { type: 'SET_MYSTLING'; payload: MystlingState | undefined }
   | { type: 'SET_GEAR'; payload: { slot: keyof Loadout['gear']; item: GearItem | undefined } }
   | { type: 'SET_WEAPON_SKIN'; payload: { index: number; skin: SkinState | undefined } }
   | { type: 'TOGGLE_GODFORGE'; payload: { slot: keyof Loadout['gear'] } }
@@ -133,6 +134,19 @@ export function loadoutReducer(state: Loadout, action: LoadoutAction): Loadout {
         resonances: newResonances,
       };
     }
+    case 'SET_MYSTLING': {
+      const payload = action.payload;
+      if (!payload) {
+        return { ...state, mystling: undefined };
+      }
+      const def = MYSTLING_DATABASE[payload.id];
+      if (!def) return state;
+      const stars = Math.max(0, Math.min(def.maxStars, Math.floor(payload.stars)));
+      return {
+        ...state,
+        mystling: { id: payload.id, stars },
+      };
+    }
     case 'SET_GEAR':
       return {
         ...state,
@@ -179,7 +193,7 @@ export function loadoutReducer(state: Loadout, action: LoadoutAction): Loadout {
       if (!gearItem) return state;
 
       const currentLevel = gearItem.godforgeLevel || 0;
-      const nextLevel = (currentLevel + 1) % 6;
+      const nextLevel = (currentLevel + 1) % (MAX_GODFORGE_LEVEL + 1);
 
       return {
         ...state,
